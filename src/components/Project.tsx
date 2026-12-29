@@ -7,7 +7,8 @@ import { getScreenshots } from "./screenshots";
 /** Short project summary shown in the main slider. */
 const Project = ({ project }: { project: ProjectInfo }) => {
   const { GetTranslatedText } = useTranslation();
-  const { id, slug, gradient, color } = project;
+  const { id, slug, gradient, color, figures } = project;
+  const imageStyle = figures ? "bg-white object-contain p-1" : "object-cover";
   const screenshots = getScreenshots(slug).slice(0, 3);
 
   return (
@@ -25,7 +26,7 @@ const Project = ({ project }: { project: ProjectInfo }) => {
         {screenshots.length > 0 && (
           <div className="mt-5 grid w-full auto-cols-fr grid-flow-col gap-2">
             {screenshots.map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" className={`w-full rounded-xl object-cover ${screenshots.length > 2 ? "aspect-square" : "aspect-4/3 object-top"}`} />
+              <img key={src} src={src} alt="" loading="lazy" className={`w-full rounded-xl ${imageStyle} ${screenshots.length > 2 ? "aspect-square" : "aspect-4/3 object-top"}`} />
             ))}
           </div>
         )}

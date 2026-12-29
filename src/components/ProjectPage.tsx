@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, type CSSProperties, type ReactNode } from "r
 import { A11y, Keyboard, Mousewheel, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import arrowBackIcon from "../assets/icons/arrow_back.svg";
+import descriptionIcon from "../assets/icons/description.svg";
 import openInNewIcon from "../assets/icons/open_in_new.svg";
 import githubIcon from "../assets/icons/github.svg";
 import itchioIcon from "../assets/icons/itchio.svg";
@@ -37,9 +38,13 @@ const linkIcon = (href: string) => {
 
 const ProjectPage = ({ project }: { project: ProjectInfo }) => {
   const { GetTranslatedText, GetTranslatedParagraph } = useTranslation();
-  const { id, slug, gradient, color, video, hasDiagram } = project;
+  const { id, slug, gradient, color, video, hasDiagram, figures, paper } = project;
+  const screenshots = getScreenshots(slug);
   const link = GetTranslatedText(`link${id}`);
-  const hasLink = link !== "null";
+  const links = [
+    ...(paper ? [{ href: paper, icon: descriptionIcon, label: GetTranslatedText("paperLabel") }] : []),
+    ...(link !== "null" ? [{ href: link, icon: linkIcon(link), label: GetTranslatedText(`linkLabel${id}`) }] : []),
+  ];
   const gradientText = `font-title font-bold bg-clip-text text-transparent bg-gradient-to-b ${gradient}`;
   const heading = (key: string) => (
     <h2 className={`mb-5 text-4xl ${gradientText}`}>{GetTranslatedText(key)}</h2>
@@ -141,23 +146,47 @@ const ProjectPage = ({ project }: { project: ProjectInfo }) => {
           </SwiperSlide>
         )}
 
-        {gallerySlides("screenshotsHeader", getScreenshots(slug))}
+        {figures
+          ? figures.slice(0, screenshots.length).map((figure, i) => (
+              <SwiperSlide key={figure}>
+                <div className="flex flex-col items-center pt-20">
+                  {heading(figure)}
+                  <a href={screenshots[i]} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={screenshots[i]}
+                      alt={GetTranslatedText(`${figure}Alt`)}
+                      loading="lazy"
+                      className="max-h-[65vh] max-w-[92vw] rounded-xl bg-white object-contain p-2 md:p-4"
+                    />
+                  </a>
+                  {GetTranslatedText(`${figure}Caption`) !== "null" && (
+                    <p className="mt-3 max-w-[88vw] text-sm text-gray-300 md:max-w-2xl">{GetTranslatedText(`${figure}Caption`)}</p>
+                  )}
+                </div>
+              </SwiperSlide>
+            ))
+          : gallerySlides("screenshotsHeader", screenshots)}
         {gallerySlides("earlyDesignsHeader", getEarlyDesigns(slug))}
 
-        {hasLink && (
+        {links.length > 0 && (
           <SwiperSlide>
             <div className="flex flex-col items-center">
               {heading("linksHeader")}
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex max-w-[88vw] items-center gap-3 rounded-lg border-2 border-(--accent) px-5 py-3 text-white
-                           hover:bg-(--accent)/30 transition-colors"
-              >
-                <Icon src={linkIcon(link)} />
-                {GetTranslatedText(`linkLabel${id}`)}
-              </a>
+              <div className="flex flex-col gap-3">
+                {links.map(({ href, icon, label }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex max-w-[88vw] items-center gap-3 rounded-lg border-2 border-(--accent) px-5 py-3 text-white
+                               hover:bg-(--accent)/30 transition-colors"
+                  >
+                    <Icon src={icon} />
+                    {label}
+                  </a>
+                ))}
+              </div>
             </div>
           </SwiperSlide>
         )}
